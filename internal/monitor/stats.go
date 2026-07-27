@@ -68,7 +68,7 @@ func GetAllStats(temperatureFile string) (Stats, error) {
 	}
 	stats.Disk, e = getDiskUsage("/")
 	if e != nil {
-		err = errors.Join(err, fmt.Errorf("disk: %w", e))
+		logrus.Warnf("Failed to read disk usage: %s", e)
 	}
 	stats.Temperature, e = getBoardTemp(temperatureFile)
 	if e != nil {
@@ -115,10 +115,12 @@ func getUptime() (time.Duration, error) {
 func CheckVPN(hostPort string) bool {
 	dialer := net.Dialer{Timeout: 3 * time.Second}
 	conn, err := dialer.Dial("tcp", hostPort)
-	if conn != nil {
-		_ = conn.Close()
+	if err != nil {
+		logrus.Warnf("VPN check failed for %q: %s", hostPort, err)
+		return false
 	}
-	return err == nil
+	defer func() { _ = conn.Close() }()
+	return true
 }
 
 func getDiskUsage(path string) (DiskStats, error) {
