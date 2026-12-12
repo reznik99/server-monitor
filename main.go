@@ -4,6 +4,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"runtime/debug"
 	"time"
 
 	"github.com/sirupsen/logrus"
@@ -17,7 +18,7 @@ var (
 )
 
 var (
-	Version         string  = "Development"                           // Tagged Version of binary (from git)
+	Version         string  = "dev"                                   // Set by the Makefile from git describe
 	temperatureFile string  = "/sys/class/thermal/thermal_zone0/temp" // File with board temperature
 	thresholdTemp   float32 = 60.00                                   // Degrees C
 	thresholdMem    float32 = 75.00                                   // Memory Usage %
@@ -30,6 +31,10 @@ var (
 
 func main() {
 	flag.Parse()
+	// A go install build has no Makefile, but carries the module version it was asked for.
+	if info, ok := debug.ReadBuildInfo(); Version == "dev" && ok && info.Main.Version != "(devel)" {
+		Version = info.Main.Version
+	}
 	if *showVersion {
 		fmt.Println("server-monitor", Version)
 		return

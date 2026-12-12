@@ -62,6 +62,12 @@ make
 
 Binaries are output to `dist/`.
 
+Or install without cloning:
+
+```bash
+go install github.com/reznik99/server-monitor@latest
+```
+
 ## Deployment
 
 1. Copy the binary to your server:

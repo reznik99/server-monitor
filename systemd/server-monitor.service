@@ -9,7 +9,3 @@ WorkingDirectory=/home/Server-Monitor/
 ExecStart=/home/Server-Monitor/server-monitor
 EnvironmentFile=/home/Server-Monitor/.env
 User=reznik99
-
-[Install]
-WantedBy=multi-user.target
-
